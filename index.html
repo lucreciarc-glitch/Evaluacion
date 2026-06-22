@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen Química Orgánica</title>
+
+<style>
+body{
+font-family: Arial;
+background: linear-gradient(135deg,#0f172a,#312e81,#7c3aed);
+color:white;
+text-align:center;
+padding:20px;
+}
+
+h1{
+color:#00ffff;
+text-shadow:0 0 10px cyan;
+}
+
+.card{
+background: rgba(255,255,255,0.08);
+max-width:700px;
+margin:auto;
+padding:20px;
+border-radius:15px;
+}
+
+button{
+margin:8px;
+padding:10px 15px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.correct{background:#00ff88;}
+.wrong{background:#ff4d4d;}
+
+input{
+padding:8px;
+border-radius:6px;
+border:none;
+text-align:center;
+}
+
+.nav{
+margin-top:15px;
+}
+
+#feedback{
+margin-top:10px;
+font-weight:bold;
+color:#ffd700;
+}
+
+#result{
+display:none;
+background:white;
+color:black;
+padding:20px;
+border-radius:15px;
+max-width:600px;
+margin:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧪 Examen de Química Orgánica 🧪</h1>
+<h3>30 puntos totales</h3>
+
+<div class="card">
+
+<div id="question"></div>
+
+<div class="nav">
+<button onclick="prev()">⬅ Anterior</button>
+<button onclick="next()">Siguiente ➡</button>
+</div>
+
+<div id="feedback"></div>
+
+</div>
+
+<div id="result"></div>
+
+<script>
+
+let score = 0;
+let current = 0;
+let done = Array(20).fill(false);
+
+const questions = [
+
+/* ===== OPCIÓN MÚLTIPLE ===== */
+{
+type:"mc",
+q:"1. ¿Elemento principal de los compuestos orgánicos?",
+options:["Carbono","Oxígeno","Hierro"],
+correct:0,
+fb:"El carbono es la base de la química orgánica."
+},
+
+{
+type:"mc",
+q:"2. Tipo de enlace predominante en compuestos orgánicos",
+options:["Covalente","Iónico","Metálico"],
+correct:0,
+fb:"Los compuestos orgánicos presentan enlaces covalentes."
+},
+
+/* ===== COMPLETAR FRASE ===== */
+{
+type:"fill",
+q:"3. Los alcoholes tienen grupo funcional ____",
+answer:"-oh",
+fb:"El grupo funcional de alcoholes es -OH."
+},
+
+{
+type:"fill",
+q:"4. La isomería ocurre cuando tienen la misma ____ molecular",
+answer:"formula",
+fb:"La isomería implica misma fórmula molecular."
+},
+
+/* ===== RELACIONAR ===== */
+{
+type:"rel",
+q:"5. Relaciona: 1-OH, 2-COOH, 3-CHO",
+answer:"1-b,2-a,3-c",
+fb:"OH=alcohol, COOH=ácido, CHO=aldehído."
+},
+
+{
+type:"rel",
+q:"6. Relaciona: 1-cadena, 2-posicion",
+answer:"1-a,2-b",
+fb:"Cadena = esqueleto; posición = grupo funcional."
+},
+
+/* ===== MÁS OPCIÓN MÚLTIPLE ===== */
+{
+type:"mc",
+q:"7. Fórmula del metano",
+options:["CH4","C2H6","C3H8"],
+correct:0,
+fb:"Metano es CH4."
+},
+
+{
+type:"mc",
+q:"8. Isomería cis-trans es",
+options:["Geométrica","Óptica","Cadena"],
+correct:0,
+fb:"Cis-trans es isomería geométrica."
+},
+
+/* ===== COMPLETAR ===== */
+{
+type:"fill",
+q:"9. Prop- indica ___ carbonos",
+answer:"3",
+fb:"Prop indica 3 carbonos."
+},
+
+{
+type:"fill",
+q:"10. But- indica ___ carbonos",
+answer:"4",
+fb:"But indica 4 carbonos."
+},
+
+/* ===== RELACIONAR ===== */
+{
+type:"rel",
+q:"11. Metano - CH4, Etano - C2H6",
+answer:"metano-ch4,etano-c2h6",
+fb:"Metano = CH4, Etano = C2H6."
+},
+
+{
+type:"rel",
+q:"12. Isomería óptica - carbono quiral",
+answer:"optica-quiral",
+fb:"La óptica depende del carbono quiral."
+},
+
+/* ===== MIX FINAL ===== */
+{
+type:"mc",
+q:"13. Grupo funcional aldehído",
+options:["-CHO","-OH","-COOH"],
+correct:0,
+fb:"Aldehído = -CHO."
+},
+
+{
+type:"mc",
+q:"14. Ácidos carboxílicos grupo",
+options:["-COOH","-OH","-NH2"],
+correct:0,
+fb:"Ácidos carboxílicos = -COOH."
+},
+
+{
+type:"fill",
+q:"15. Enlace en compuestos orgánicos es ____",
+answer:"covalente",
+fb:"Predominan enlaces covalentes."
+},
+
+{
+type:"fill",
+q:"16. Carbono quiral tiene ____ sustituyentes",
+answer:"4",
+fb:"Debe tener 4 diferentes sustituyentes."
+},
+
+{
+type:"rel",
+q:"17. Cis = mismo lado / Trans = ____",
+answer:"opuestos",
+fb:"Trans significa lados opuestos."
+},
+
+{
+type:"rel",
+q:"18. Isomería = misma fórmula, diferente ____",
+answer:"estructura",
+fb:"Cambian en estructura."
+},
+
+{
+type:"mc",
+q:"19. Ejemplo de amina",
+options:["CH3NH2","CH4","CH3OH"],
+correct:0,
+fb:"Amina contiene nitrógeno."
+},
+
+{
+type:"mc",
+q:"20. Isomería de cadena cambia",
+options:["esqueleto","color","estado"],
+correct:0,
+fb:"Cambia el esqueleto carbonado."
+}
+
+];
+
+/* =========================
+RENDER
+========================= */
+function render(){
+
+let q = questions[current];
+let div = document.getElementById("question");
+
+document.getElementById("feedback").innerHTML="";
+
+if(q.type=="mc"){
+
+div.innerHTML = `<h3>${q.q}</h3>`;
+
+q.options.forEach((opt,i)=>{
+div.innerHTML += `<button onclick="mc(${i})">${opt}</button>`;
+});
+
+}
+
+if(q.type=="fill"){
+
+div.innerHTML = `<h3>${q.q}</h3>
+<input id="inp">
+<button onclick="fill()">Responder</button>`;
+}
+
+if(q.type=="rel"){
+
+div.innerHTML = `<h3>${q.q}</h3>
+<input id="rel">
+<button onclick="rel()">Responder</button>`;
+}
+
+}
+
+/* =========================
+RESPUESTAS
+========================= */
+function mc(i){
+
+let q = questions[current];
+if(done[current]) return;
+
+done[current]=true;
+
+if(i==q.correct){
+score += 1.5;
+document.getElementById("feedback").innerHTML="✔ Correcto";
+}else{
+document.getElementById("feedback").innerHTML="❌ " + q.fb;
+}
+
+}
+
+function fill(){
+
+let q = questions[current];
+if(done[current]) return;
+
+done[current]=true;
+
+let val = document.getElementById("inp").value.toLowerCase();
+
+if(val.includes(q.answer)){
+score += 1.5;
+document.getElementById("feedback").innerHTML="✔ Correcto";
+}else{
+document.getElementById("feedback").innerHTML="❌ " + q.fb;
+}
+
+}
+
+function rel(){
+
+let q = questions[current];
+if(done[current]) return;
+
+done[current]=true;
+
+let val = document.getElementById("rel").value.replace(/\s/g,'');
+
+if(val==q.answer){
+score += 1.5;
+document.getElementById("feedback").innerHTML="✔ Correcto";
+}else{
+document.getElementById("feedback").innerHTML="❌ " + q.fb;
+}
+
+}
+
+/* =========================
+NAVEGACIÓN
+========================= */
+function next(){
+
+if(current<questions.length-1){
+current++;
+render();
+}else{
+final();
+}
+}
+
+function prev(){
+
+if(current>0){
+current--;
+render();
+}
+
+}
+
+/* =========================
+FINAL
+========================= */
+function final(){
+
+document.querySelector(".card").style.display="none";
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("result").innerHTML=`
+<h2>Resultado final</h2>
+<p>Puntaje: <b>${score.toFixed(1)} / 30</b></p>
+<p>Evaluación de Química Orgánica completada 🧪</p>
+`;
+
+document.querySelectorAll("button").forEach(b=>{
+b.disabled=true;
+});
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
